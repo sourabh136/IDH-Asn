@@ -35,43 +35,13 @@ export default function CataloguePage() {
   }, [dataset]);
 
   const paginated = useMemo(() => {
-    try {
-      if (!normalized || normalized.length === 0) {
-        return [];
-      }
-      return usePaginatedData(normalized, page);
-    } catch (err) {
-      console.error("Error paginating data:", err);
-      setError("Failed to paginate data");
+    if (!normalized || normalized.length === 0) {
       return [];
     }
-  }, [normalized, page]);
-
-  const handleDatasetChange = useCallback((newDataset: "DEFAULT" | "IMF") => {
-    try {
-      setError(null);
-      setIsLoading(true);
-      setDataset(newDataset);
-      setTimeout(() => setIsLoading(false), 100);
-    } catch (err) {
-      console.error("Error changing dataset:", err);
-      setError("Failed to switch dataset");
-      setIsLoading(false);
-    }
-  }, []);
-
-  const handlePageChange = useCallback((newPage: number) => {
-    try {
-      if (newPage < 1 || newPage > Math.ceil(normalized.length / 10)) {
-        throw new Error("Invalid page number");
-      }
-      setPage(newPage);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      console.error("Error changing page:", err);
-      setError("Failed to change page");
-    }
+    return normalized;
   }, [normalized]);
+
+  const paginatedData = usePaginatedData(paginated, page);
 
 
   return (
@@ -132,7 +102,7 @@ export default function CataloguePage() {
           </div>
 
           <div className="py-2">
-            {paginated?.map((item, idx) => {
+            {paginatedData?.map((item, idx) => {
               const badges = getCoverageBadges(item.sData);
               return (
                 <div
